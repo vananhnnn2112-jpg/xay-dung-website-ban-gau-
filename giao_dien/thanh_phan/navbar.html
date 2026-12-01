@@ -1,0 +1,161 @@
+<!-- Thanh điều hướng Navbar chính - Phong cách Gấu Bông Dễ Thương -->
+<nav class="navbar navbar-expand-lg navbar-custom sticky-top py-3 bg-white shadow-sm">
+    <div class="container">
+        <!-- Logo thương hiệu -->
+        <a class="navbar-brand fw-bold fs-4 d-flex align-items-center gap-2 brand-logo" href="{{ url_for('trang_chu') }}">
+            <i class="fas fa-paw text-pink"></i> <span>Gấu Bông Shop</span>
+        </a>
+        
+        <!-- Nút toggle responsive di động -->
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <!-- Danh mục menu & Tìm kiếm -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+                <li class="nav-item">
+                    <a class="nav-link active px-3 rounded-pill nav-item-custom" href="{{ url_for('trang_chu') }}">
+                        <i class="fas fa-home me-1"></i> Trang chủ
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link px-3 rounded-pill nav-item-custom" href="{{ url_for('san_pham.danh_sach_san_pham') }}">Sản phẩm</a>
+                </li>
+                <!-- Danh mục 1: Gấu Tặng Bạn Gái -->
+                <li class="nav-item">
+                    <a class="nav-link px-3 rounded-pill nav-item-custom" href="{{ url_for('san_pham.danh_sach_san_pham', danh_muc_id=1) }}">Gấu Tặng Bạn Gái</a>
+                </li>
+                <!-- Danh mục 2: Gấu Hot Teen -->
+                <li class="nav-item">
+                    <a class="nav-link px-3 rounded-pill nav-item-custom" href="{{ url_for('san_pham.danh_sach_san_pham', danh_muc_id=2) }}">Gấu Hot Teen</a>
+                </li>
+                <!-- Danh mục 3: Thú Bông -->
+                <li class="nav-item">
+                    <a class="nav-link px-3 rounded-pill nav-item-custom" href="{{ url_for('san_pham.danh_sach_san_pham', danh_muc_id=3) }}">Thú Bông</a>
+                </li>
+            </ul>
+            
+            <!-- Ô tìm kiếm sản phẩm -->
+            <form class="d-flex me-3 search-form" action="{{ url_for('san_pham.danh_sach_san_pham') }}" method="GET">
+                <input class="form-control me-2 rounded-pill px-3 shadow-none search-input" type="search" placeholder="Tìm kiếm gấu bông dễ thương..." name="tu_khoa">
+                <button class="btn btn-pink-custom rounded-pill px-3 shadow-sm" type="submit"><i class="fas fa-search"></i></button>
+            </form>
+            
+            <!-- Giỏ hàng & Tài khoản tương tác -->
+            <div class="navbar-nav d-flex align-items-center gap-2">
+                <!-- Liên kết tới Giỏ hàng -->
+                <a class="nav-link cart-btn fw-bold px-3 py-2 rounded-pill position-relative" href="{{ url_for('gio_hang.xem_gio_hang') }}">
+                    <i class="fas fa-shopping-bag text-danger fa-lg me-1"></i> Giỏ hàng 
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                        {{ tong_so_luong_gio_hang | default(0) }}
+                    </span>
+                </a>
+                
+                <!-- Kiểm tra nếu đã đăng nhập thì hiển thị tên, chưa thì hiển thị nút Đăng nhập -->
+                {% if session.get('user_id') %}
+                    <div class="dropdown ms-1">
+                        <a class="nav-link dropdown-toggle btn btn-login-custom text-white px-3 py-2 rounded-pill shadow-sm" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-heart me-1"></i> {{ session.get('ho_ten', 'Tài khoản') }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
+                            <!-- Điều hướng đến trang tài khoản cá nhân -->
+                            <li><a class="dropdown-item py-2" href="{{ url_for('tai_khoan.tai_khoan_cua_toi') }}"><i class="fas fa-user-circle me-2 text-pink"></i> Tài khoản của tôi</a></li>
+                            <li><a class="dropdown-item py-2" href="{{ url_for('quan_ly_dh.lich_su_don_hang') }}"><i class="fas fa-shopping-bag me-2 text-pink"></i> Đơn hàng của tôi</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2 text-danger" href="{{ url_for('tai_khoan.dang_xuat') }}"><i class="fas fa-sign-out-alt me-2"></i> Đăng xuất</a></li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <!-- Liên kết tới Đăng nhập -->
+                    <a class="nav-link btn btn-login-custom text-white px-4 py-2 rounded-pill shadow-sm ms-1" href="{{ url_for('tai_khoan.dang_nhap') }}">
+                        <i class="fas fa-user-heart me-1"></i> Đăng nhập
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- CSS tùy chỉnh trực tiếp cho Navbar -->
+<style>
+    :root {
+        --pink-primary: #ff6584;
+        --pink-hover: #ff476f;
+        --pink-light: #fff0f3;
+        --text-color: #4a5568;
+    }
+
+    /* Logo */
+    .brand-logo span {
+        background: linear-gradient(45deg, #ff6584, #ffb6c1);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+    .text-pink { color: var(--pink-primary); }
+
+    /* Menu Items */
+    .nav-item-custom {
+        color: var(--text-color) !important;
+        font-weight: 600;
+        font-size: 0.92rem;
+        transition: all 0.3s ease;
+    }
+    .nav-item-custom:hover, .nav-item-custom.active {
+        color: var(--pink-primary) !important;
+        background-color: var(--pink-light);
+        transform: translateY(-2px);
+    }
+
+    /* Search Input */
+    .search-input {
+        border: 2px solid #ffb6c1 !important;
+        font-size: 0.88rem;
+        transition: all 0.3s;
+    }
+    .search-input:focus {
+        border-color: var(--pink-primary) !important;
+        box-shadow: 0 0 8px rgba(255, 101, 132, 0.25) !important;
+    }
+
+    /* Nút tìm kiếm */
+    .btn-pink-custom {
+        background-color: var(--pink-light);
+        color: var(--pink-primary);
+        border: 2px solid var(--pink-primary);
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .btn-pink-custom:hover {
+        background-color: var(--pink-primary);
+        color: white;
+    }
+
+    /* Nút giỏ hàng */
+    .cart-btn {
+        background-color: #f8f9fa;
+        color: var(--text-color) !important;
+        transition: all 0.3s;
+    }
+    .cart-btn:hover {
+        background-color: var(--pink-light);
+        color: var(--pink-primary) !important;
+    }
+
+    /* Nút đăng nhập */
+    .btn-login-custom {
+        background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: none;
+        transition: all 0.3s ease;
+    }
+    .btn-login-custom:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(255, 117, 140, 0.35) !important;
+        color: white !important;
+    }
+</style>

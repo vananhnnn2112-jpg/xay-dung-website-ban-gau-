@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký Tài Khoản - Gấu Bông Shop</title>
+    <!-- Nhúng CSS Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Nhúng font chữ xinh xắn (Quicksand & Mali) từ Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Nhúng file CSS tùy chỉnh chung -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/giao_dien.css') }}">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fff0f3 0%, #ffe3e8 100%);
+            min-height: 100vh;
+        }
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+        }
+        .auth-card {
+            border: none;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(255, 105, 135, 0.15);
+            background: #ffffff;
+            width: 100%;
+            max-width: 500px;
+            padding: 40px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Viền trang trí ngọt ngào phía trên card */
+        .auth-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #ff758c, #ff7eb3);
+        }
+        .auth-logo {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-8px);}
+            60% {transform: translateY(-4px);}
+        }
+        .shop-title {
+            font-family: 'Mali', cursive;
+            color: #d63384;
+            font-weight: 700;
+        }
+        .form-control {
+            border-radius: 12px;
+            padding: 12px 16px;
+            border: 2px solid #f1f1f1;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background-color: #fafbfc;
+        }
+        .form-control:focus {
+            border-color: #ff758c;
+            box-shadow: 0 0 0 4px rgba(255, 117, 140, 0.15);
+            background-color: #fff;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+        .btn-pastel-pink {
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(255, 117, 140, 0.35);
+        }
+        .btn-pastel-pink:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 117, 140, 0.45);
+            color: white;
+        }
+        .auth-footer-links a {
+            color: #ff758c;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .auth-footer-links a:hover {
+            color: #e05670;
+            text-decoration: underline !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <!-- Biểu tượng gấu bông dễ thương -->
+            <div class="auth-logo">
+                🧸
+            </div>
+            <h3 class="text-center shop-title mb-2">Gấu Bông Shop</h3>
+            <p class="text-center text-muted mb-4" style="font-size: 0.92rem;">Trở thành thành viên ngay hôm nay!</p>
+
+            <!-- Hiển thị thông báo flash message từ Flask nếu có -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show rounded-3 py-2 small" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Form Đăng Ký -->
+            <form action="{{ url_for('tai_khoan.dang_ky') }}" method="POST">
+                <div class="mb-3">
+                    <label for="ho_ten" class="form-label">Họ và tên</label>
+                    <input type="text" class="form-control" id="ho_ten" name="ho_ten" placeholder="Nhập họ tên đầy đủ của bạn" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="ten_dang_nhap" class="form-label">Tên đăng nhập</label>
+                    <input type="text" class="form-control" id="ten_dang_nhap" name="ten_dang_nhap" placeholder="Chọn tên đăng nhập" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Địa chỉ Email</label>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="Nhập địa chỉ email của bạn" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="so_dien_thoai" class="form-label">Số điện thoại</label>
+                    <input type="tel" class="form-control" id="so_dien_thoai" name="so_dien_thoai" placeholder="Nhập số điện thoại liên hệ">
+                </div>
+
+                <div class="mb-4">
+                    <label for="mat_khau" class="form-label">Mật khẩu</label>
+                    <input type="password" class="form-control" id="mat_khau" name="mat_khau" placeholder="Tạo mật khẩu bảo mật" required>
+                </div>
+
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn btn-pastel-pink">Đăng Ký Ngay</button>
+                </div>
+
+                <div class="text-center mt-4 auth-footer-links" style="font-size: 0.9rem;">
+                    <p class="text-muted mb-2">Đã có tài khoản? <a href="{{ url_for('tai_khoan.dang_nhap') }}" class="text-decoration-none">Đăng nhập ngay</a></p>
+                    <p class="mb-0"><a href="{{ url_for('trang_chu') }}" class="text-decoration-none text-muted" style="font-size: 0.85rem;">Quay lại trang chủ</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Nhúng JS Bootstrap 5 -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Kho Hàng - Gấu Bông Shop</title>
+    <!-- Nhúng CSS Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome cho icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Nhúng font chữ xinh xắn (Quicksand & Mali) từ Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Nhúng file CSS tùy chỉnh chung -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/giao_dien.css') }}">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fcf6f7;
+            color: #4a5568;
+            min-height: 100vh;
+        }
+        /* Sidebar thanh điều hướng bên trái đồng bộ */
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #2d3748 0%, #1a202c 100%);
+            color: #fff;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05);
+        }
+        .sidebar-brand {
+            font-family: 'Mali', cursive;
+            color: #ff7eb3 !important;
+            letter-spacing: 0.5px;
+        }
+        .sidebar .nav-link {
+            color: #cbd5e1;
+            padding: 12px 18px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 117, 140, 0.35);
+            transform: translateX(4px);
+        }
+        /* Nút bấm phong cách pastel hồng */
+        .btn-pastel-pink {
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-weight: 700;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(255, 117, 140, 0.35);
+        }
+        .btn-pastel-pink:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 117, 140, 0.45);
+            color: white;
+        }
+        /* Card và bảng hiển thị */
+        .admin-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(255, 105, 135, 0.08);
+            background: #ffffff;
+        }
+        .table thead th {
+            background-color: #fff0f3;
+            color: #d63384;
+            font-weight: 700;
+            border-bottom: none;
+            padding: 14px 16px;
+        }
+        .table tbody td {
+            padding: 14px 16px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+        .badge {
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar thanh điều hướng bên trái chuẩn 7 chức năng -->
+            <div class="col-md-3 col-lg-2 px-0 sidebar d-flex flex-column p-3">
+                <a href="{{ url_for('quan_tri.bang_dieu_khiem') }}" class="text-decoration-none fs-4 fw-bold mb-4 text-center sidebar-brand py-2">
+                    🧸 Admin Panel
+                </a>
+                <hr class="text-secondary opacity-25">
+                <ul class="nav flex-column mb-auto">
+                    <!-- 1. Tổng quan -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('quan_tri.bang_dieu_khiem') }}" class="nav-link">
+                            <i class="fa fa-chart-line me-2"></i> Tổng quan
+                        </a>
+                    </li>
+                    <!-- 2. Khách hàng -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('quan_tri.quan_ly_khach_hang') }}" class="nav-link">
+                            <i class="fa fa-users me-2"></i> Khách hàng
+                        </a>
+                    </li>
+                    <!-- 3. Nhân viên -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('quan_tri.quan_ly_nhan_vien') }}" class="nav-link">
+                            <i class="fa fa-user-tie me-2"></i> Nhân viên
+                        </a>
+                    </li>
+                    <!-- 4. Đơn hàng -->
+                    <li class="nav-item">
+                       <a href="{{ url_for('quan_ly_dh.quan_ly_danh_sach_don_hang') }}" class="nav-link">
+                            <i class="fa fa-shopping-cart me-2"></i> Đơn hàng
+                        </a>
+                    </li>
+                    <!-- 5. Kho hàng -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('kho_hang.quan_ly_ton_kho') }}" class="nav-link active">
+                            <i class="fa fa-warehouse me-2"></i> Kho hàng
+                        </a>
+                    </li>
+                    <!-- 6. Khuyến mãi -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('quan_tri.quan_ly_khuyen_mai') }}" class="nav-link">
+                            <i class="fa fa-tags me-2"></i> Khuyến mãi
+                        </a>
+                    </li>
+                    <!-- 7. Doanh thu -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('bao_cao.thong_ke_doanh_thu') }}" class="nav-link">
+                            <i class="fa fa-file-invoice-dollar me-2"></i> Doanh thu
+                        </a>
+                    </li>
+                </ul>
+                <hr class="text-secondary opacity-25">
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle p-2 rounded-3 bg-dark bg-opacity-50" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa fa-user-circle fa-2x me-2" style="color: #ff7eb3;"></i>
+                        <strong class="small text-truncate" style="max-width: 110px;">{{ session.get('ho_ten', 'Quản trị viên') }}</strong>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark text-small shadow border-0 rounded-3 mt-2" aria-labelledby="dropdownUser1">
+                        <li><a class="dropdown-item py-2" href="{{ url_for('trang_chu') }}"><i class="fa fa-home me-2"></i> Về trang chủ</a></li>
+                        <li><hr class="dropdown-divider border-secondary opacity-25"></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="{{ url_for('tai_khoan.dang_xuat') }}"><i class="fa fa-sign-out-alt me-2"></i> Đăng xuất</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Nội dung chính của Quản lý kho hàng -->
+            <div class="col-md-9 col-lg-10 ms-sm-auto px-md-4 py-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                    <div>
+                        <h1 class="h3 fw-bold text-dark mb-1" style="font-family: 'Mali', cursive; color: #d63384 !important;">Quản Lý Tồn Kho & Xuất Nhập Kho</h1>
+                        <p class="text-muted small mb-0">Theo dõi chi tiết số lượng tồn kho các biến thể gấu bông trong hệ thống</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <!-- Nút chuyển sang form thêm biến thể & dịch vụ kho -->
+                        <a href="{{ url_for('kho_hang.giao_dien_them_kho') }}" class="btn btn-success shadow-sm rounded-3 fw-bold text-white px-3 py-2">
+                            <i class="fa fa-plus-circle me-1"></i> Thêm Biến Thể Kho
+                        </a>
+                        <!-- Nút chuyển sang trang lập phiếu xuất/nhập -->
+                        <a href="{{ url_for('kho_hang.quan_ly_xuat_nhap') }}" class="btn btn-pastel-pink text-white shadow-sm rounded-3 py-2">
+                            <i class="fa fa-exchange-alt me-1"></i> Lập phiếu Xuất/Nhập
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hiển thị Flash Message -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Cảnh báo tồn kho thấp nếu có -->
+                {% if danh_sach_canh_bao %}
+                    <div class="alert alert-warning border-0 shadow-sm rounded-4 mb-4 p-3 bg-light-warning">
+                        <h5 class="fw-bold text-warning-emphasis mb-1"><i class="fa fa-exclamation-triangle me-2"></i> Cảnh báo tồn kho thấp!</h5>
+                        <p class="mb-0 small text-muted">Có một số biến thể sản phẩm sắp hết hàng trong kho. Vui lòng kiểm tra và nhập thêm hàng kịp thời.</p>
+                    </div>
+                {% endif %}
+
+                <!-- Bảng danh sách tồn kho biến thể sản phẩm -->
+                <div class="card admin-card p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="fw-bold text-dark mb-0"><i class="fa fa-boxes me-2" style="color: #ff758c;"></i> Danh Sách Tồn Kho Biến Thể</h5>
+                        <span class="text-muted small">Cập nhật theo thời gian thực</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Mã SKU</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Kích thước</th>
+                                    <th>Màu sắc</th>
+                                    <th>Giá bán</th>
+                                    <th class="text-center">Số lượng tồn kho</th>
+                                    <th class="text-center">Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if danh_sach_bien_the %}
+                                    {% for bt in danh_sach_bien_the %}
+                                        <tr>
+                                            <td class="fw-bold text-primary">{{ bt.ma_sku }}</td>
+                                            <td>{{ bt.san_pham.ten_san_pham if bt.san_pham else 'Gấu bông' }}</td>
+                                            <td>{{ bt.kich_thuoc }}</td>
+                                            <td>{{ bt.mau_sac }}</td>
+                                            <td class="fw-semibold text-danger">{{ "{:,.0f}".format(bt.gia_ban) }} đ</td>
+                                            <td class="text-center fw-bold fs-6">{{ bt.so_luong_ton_kho }}</td>
+                                            <td class="text-center">
+                                                {% if bt.so_luong_ton_kho > 10 %}
+                                                    <span class="badge bg-success">Còn hàng</span>
+                                                {% elif bt.so_luong_ton_kho > 0 %}
+                                                    <span class="badge bg-warning text-dark">Sắp hết hàng</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger">Hết hàng</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-4">Chưa có biến thể sản phẩm nào trong kho.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nhúng JS Bootstrap 5 -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

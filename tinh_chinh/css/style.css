@@ -1,0 +1,95 @@
+/* Bảng màu chủ đạo: Xanh dương & Hồng Pastel */
+:root {
+    --primary-blue: #3b82f6;        /* Xanh dương chủ đạo */
+    --primary-blue-hover: #2563eb;  /* Xanh dương đậm hơn khi hover */
+    --secondary-pink: #ffb6c1;      /* Hồng pastel ngọt ngào */
+    --secondary-pink-hover: #ff9fb0;/* Hồng pastel khi hover */
+    --bg-light: #fafbfc;            /* Màu nền trang web */
+    --bg-pink-light: #fff5f7;       /* Màu nền hồng nhạt nhấn mạnh */
+    --text-dark: #1e293b;           /* Màu chữ tối */
+    --text-muted: #64748b;          /* Màu chữ phụ */
+}
+
+/* Quy tắc chung */
+body {
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Thanh Navbar */
+.navbar-custom {
+    background-color: var(--primary-blue) !important;
+}
+
+.navbar-custom .nav-link,
+.navbar-custom .navbar-brand {
+    color: #ffffff !important;
+}
+
+.navbar-custom .nav-link:hover {
+    color: var(--secondary-pink) !important;
+}
+
+/* Hero Section (Banner chính) */
+.hero-section {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.85), rgba(255, 182, 193, 0.85)), 
+                url('https://images.unsplash.com/photo-1563089145-599997674d42?q=80&w=1600&auto=format&fit=crop') no-repeat center center;
+    background-size: cover;
+    color: white;
+    padding: 100px 0;
+    text-align: center;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* Nút bấm Hồng Pastel */
+.btn-pastel-pink {
+    background-color: var(--secondary-pink);
+    color: #ffffff;
+    border: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-pastel-pink:hover {
+    background-color: var(--secondary-pink-hover);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 182, 193, 0.4);
+}
+
+/* Card Sản Phẩm */
+.product-card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background: #ffffff;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(59, 130, 246, 0.15);
+}
+
+.product-img {
+    height: 220px;
+    object-fit: cover;
+    width: 100%;
+}
+
+.product-card .card-title {
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.product-card .price-tag {
+    color: #e11d48;
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+/* Footer */
+footer {
+    background-color: #0f172a !important;
+}

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Đơn Hàng - Gấu Bông Shop</title>
+    <!-- Nhúng CSS Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome cho icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Nhúng font chữ xinh xắn (Quicksand & Mali) từ Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fcf6f7;
+            color: #4a5568;
+            min-height: 100vh;
+        }
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #2d3748 0%, #1a202c 100%);
+            color: #fff;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05);
+        }
+        .sidebar-brand {
+            font-family: 'Mali', cursive;
+            color: #ff7eb3 !important;
+            letter-spacing: 0.5px;
+        }
+        .sidebar .nav-link {
+            color: #cbd5e1;
+            padding: 12px 18px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 117, 140, 0.35);
+            transform: translateX(4px);
+        }
+        .admin-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(255, 105, 135, 0.08);
+            background: #ffffff;
+        }
+        .table thead th {
+            background-color: #fff0f3;
+            color: #d63384;
+            font-weight: 700;
+            border-bottom: none;
+            padding: 14px 16px;
+        }
+        .table tbody td {
+            padding: 14px 16px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+        .badge {
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-weight: 600;
+        }
+        .service-box {
+            background-color: #fff8f9;
+            border-left: 4px solid #ff758c;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+        .btn-pastel-secondary {
+            background-color: #e2e8f0;
+            color: #4a5568;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-pastel-secondary:hover {
+            background-color: #cbd5e1;
+            color: #1a202c;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar thanh điều hướng bên trái chuẩn 7 chức năng -->
+            <div class="col-md-3 col-lg-2 px-0 sidebar d-flex flex-column p-3">
+                <a href="{{ url_for('quan_tri.bang_dieu_khiem') }}" class="text-decoration-none fs-4 fw-bold mb-4 text-center sidebar-brand py-2">
+                    🧸 Admin Panel
+                </a>
+                <hr class="text-secondary opacity-25">
+                <ul class="nav flex-column mb-auto">
+                    <!-- 1. Tổng quan -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('quan_tri.bang_dieu_khiem') }}" class="nav-link">
+                            <i class="fa fa-chart-line me-2"></i> Tổng quan
+                        </a>
+                    </li>
+                    <!-- 2. Khách hàng -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('quan_tri.quan_ly_khach_hang') }}" class="nav-link">
+                            <i class="fa fa-users me-2"></i> Khách hàng
+                        </a>
+                    </li>
+                    <!-- 3. Nhân viên -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('quan_tri.quan_ly_nhan_vien') }}" class="nav-link">
+                            <i class="fa fa-user-tie me-2"></i> Nhân viên
+                        </a>
+                    </li>
+                    <!-- 4. Đơn hàng -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('quan_ly_dh.quan_ly_danh_sach_don_hang') }}" class="nav-link active">
+                            <i class="fa fa-shopping-cart me-2"></i> Đơn hàng
+                        </a>
+                    </li>
+                    <!-- 5. Kho hàng -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('kho_hang.quan_ly_ton_kho') }}" class="nav-link">
+                            <i class="fa fa-warehouse me-2"></i> Kho hàng
+                        </a>
+                    </li>
+                    <!-- 6. Khuyến mãi -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('quan_tri.quan_ly_khuyen_mai') }}" class="nav-link">
+                            <i class="fa fa-tags me-2"></i> Khuyến mãi
+                        </a>
+                    </li>
+                    <!-- 7. Doanh thu -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('bao_cao.thong_ke_doanh_thu') }}" class="nav-link">
+                            <i class="fa fa-file-invoice-dollar me-2"></i> Doanh thu
+                        </a>
+                    </li>
+                </ul>
+                <hr class="text-secondary opacity-25">
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle p-2 rounded-3 bg-dark bg-opacity-50" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa fa-user-circle fa-2x me-2" style="color: #ff7eb3;"></i>
+                        <strong class="small text-truncate" style="max-width: 110px;">{{ session.get('ho_ten', 'Quản trị viên') }}</strong>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark text-small shadow border-0 rounded-3 mt-2" aria-labelledby="dropdownUser1">
+                        <li><a class="dropdown-item py-2" href="{{ url_for('trang_chu') }}"><i class="fa fa-home me-2"></i> Về trang chủ</a></li>
+                        <li><hr class="dropdown-divider border-secondary opacity-25"></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="{{ url_for('tai_khoan.dang_xuat') }}"><i class="fa fa-sign-out-alt me-2"></i> Đăng xuất</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Nội dung chính chi tiết đơn hàng -->
+            <div class="col-md-9 col-lg-10 ms-sm-auto px-md-4 py-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                    <div>
+                        <h1 class="h3 fw-bold text-dark mb-1" style="font-family: 'Mali', cursive; color: #d63384 !important;">Chi Tiết Đơn Hàng: <span class="text-primary">{{ don_hang.ma_don_hang }}</span></h1>
+                        <p class="text-muted small mb-0">Xem thông tin người nhận, danh sách sản phẩm và các dịch vụ đi kèm</p>
+                    </div>
+                    <a href="{{ url_for('quan_ly_dh.quan_ly_danh_sach_don_hang') }}" class="btn btn-pastel-secondary btn-sm px-3 py-2">
+                        <i class="fa fa-arrow-left me-1"></i> Quay lại danh sách
+                    </a>
+                </div>
+
+                <!-- Hiển thị Flash Message -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Thẻ thông tin chung của đơn hàng -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="card admin-card p-4 h-100">
+                            <h5 class="fw-bold text-dark mb-3"><i class="fa fa-user-circle me-2" style="color: #ff7eb3;"></i> Thông Tin Người Nhận</h5>
+                            <p class="mb-2"><strong>Họ tên:</strong> {{ don_hang.ten_nguoi_nhan }}</p>
+                            <p class="mb-2"><strong>Số điện thoại:</strong> {{ don_hang.so_dien_thoai_nhan }}</p>
+                            <p class="mb-2"><strong>Địa chỉ giao:</strong> {{ don_hang.dia_chi_giao_hang }}</p>
+                            {% if don_hang.ten_nguoi_gui %}
+                                <p class="mb-0 text-pink" style="color: #ff758c;"><strong>Người gửi tặng:</strong> {{ don_hang.ten_nguoi_gui }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card admin-card p-4 h-100">
+                            <h5 class="fw-bold text-dark mb-3"><i class="fa fa-info-circle me-2" style="color: #ff7eb3;"></i> Trạng Thái & Thanh Toán</h5>
+                            <p class="mb-2"><strong>Ngày tạo đơn:</strong> {{ don_hang.ngay_tao.strftime('%d/%m/%Y %H:%M') if don_hang.ngay_tao else 'N/A' }}</p>
+                            <p class="mb-2"><strong>Phương thức thanh toán:</strong> <span class="badge bg-light text-dark border">{{ don_hang.phuong_thuc_thanh_toan or 'COD' }}</span></p>
+                            <p class="mb-2"><strong>Trạng thái thanh toán:</strong> 
+                                {% if don_hang.trang_thai_thanh_toan == 'Đã thanh toán' %}
+                                    <span class="badge bg-success">Đã thanh toán</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Chưa thanh toán</span>
+                                {% endif %}
+                            </p>
+                            <p class="mb-0"><strong>Trạng thái đơn hàng:</strong> <span class="badge bg-info text-dark">{{ don_hang.trang_thai_don_hang }}</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bảng danh sách sản phẩm và dịch vụ đi kèm -->
+                <div class="card admin-card p-4">
+                    <h5 class="fw-bold text-dark mb-3"><i class="fa fa-box-open me-2" style="color: #ff758c;"></i> Sản Phẩm & Dịch Vụ Đi Kèm</h5>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Sản phẩm / Biến thể</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if chi_tiet_san_pham %}
+                                    {% for ct in chi_tiet_san_pham %}
+                                        <tr>
+                                            <td class="fw-bold">{{ loop.index }}</td>
+                                            <td>
+                                                <span class="fw-bold text-dark">
+                                                    {{ ct.bien_the_san_pham.san_pham.ten_san_pham if ct.bien_the_san_pham and ct.bien_the_san_pham.san_pham else 'Sản phẩm gấu bông' }}
+                                                </span>
+                                                {% if ct.bien_the_san_pham %}
+                                                    <br><small class="text-muted">Phân loại: {{ ct.bien_the_san_pham.kich_thuoc or '' }} - {{ ct.bien_the_san_pham.mau_sac or '' }}</small>
+                                                {% endif %}
+
+                                                <!-- HIỂN THỊ CHI TIẾT DỊCH VỤ ĐI KÈM -->
+                                                {% if ct.chi_tiet_dich_vu and ct.chi_tiet_dich_vu | length > 0 %}
+                                                    {% for dv in ct.chi_tiet_dich_vu %}
+                                                        <div class="service-box">
+                                                            <div class="fw-bold text-danger mb-1"><i class="fa fa-concierge-bell me-1"></i> Dịch vụ đi kèm:</div>
+                                                            {% if dv.co_hut_chan_khong %}
+                                                                <span class="badge bg-light text-dark border me-1"><i class="fa fa-wind text-info me-1"></i> Hút chân không</span>
+                                                            {% endif %}
+                                                            {% if dv.mau_giay_goi %}
+                                                                <span class="badge bg-light text-dark border me-1"><i class="fa fa-gift text-danger me-1"></i> Giấy gói: {{ dv.mau_giay_goi }}</span>
+                                                            {% endif %}
+                                                            {% if dv.noi_dung_thiep %}
+                                                                <div class="text-muted mt-1"><strong>Thiệp:</strong> "{{ dv.noi_dung_thiep }}"</div>
+                                                            {% endif %}
+                                                            {% if dv.noi_dung_theu %}
+                                                                <div class="text-muted mt-1"><strong>Thêu tên:</strong> "{{ dv.noi_dung_theu }}" (Màu chỉ: {{ dv.mau_chi_theu or 'Mặc định' }}, Vị trí: {{ dv.vi_tri_theu or 'Ngực' }})</div>
+                                                            {% endif %}
+                                                            {% if dv.phi_phu_thu and dv.phi_phu_thu > 0 %}
+                                                                <div class="text-danger small mt-1">Phụ phí dịch vụ: +{{ "{:,.0f}".format(dv.phi_phu_thu) }} đ</div>
+                                                            {% endif %}
+                                                        </div>
+                                                    {% endfor %}
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-center fw-semibold">{{ ct.so_luong }}</td>
+                                            <td class="text-end">{{ "{:,.0f}".format(ct.don_gia) }} đ</td>
+                                            <td class="text-end fw-bold text-danger">{{ "{:,.0f}".format(ct.so_luong * ct.don_gia) }} đ</td>
+                                        </tr>
+                                    {% endfor %}
+                                    <tr>
+                                        <td colspan="4" class="text-end fw-bold fs-5">Tổng tiền đơn hàng:</td>
+                                        <td class="text-end fw-bold fs-4 text-danger">{{ "{:,.0f}".format(don_hang.tong_tien) }} đ</td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">Không có thông tin chi tiết sản phẩm trong đơn hàng này.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nhúng JS Bootstrap 5 -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

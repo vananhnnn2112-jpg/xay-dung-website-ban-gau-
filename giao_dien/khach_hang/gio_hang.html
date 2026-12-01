@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Giỏ Hàng - Gấu Bông Shop{% endblock %}
+
+{% block extra_css %}
+<!-- Nhúng Google Font 'Mali' cực kỳ dễ thương, tròn trịa và chuẩn tiếng Việt -->
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    /* Áp dụng font chữ dễ thương toàn trang giỏ hàng */
+    .cute-font-container {
+        font-family: 'Mali', cursive, sans-serif !important;
+    }
+
+    /* Tiêu đề phân mục chuẩn: Chữ nằm gọn gàng phía trên đường kẻ giống trang chủ */
+    .section-title-wrap {
+        text-align: center;
+        margin: 30px 0 30px 0;
+        border-bottom: 3px solid #ffb6c1; /* Tạo đường kẻ nằm hoàn toàn phía dưới */
+        padding-bottom: 12px;
+    }
+    .section-title-wrap h2 {
+        display: inline-block;
+        background-color: var(--bg-light, #fff);
+        padding: 0 25px;
+        font-weight: 700;
+        color: #d63384;
+        font-size: 1.6rem;
+        margin-bottom: -22px; /* Đẩy chữ nổi lên trên đường viền một cách tinh tế */
+        position: relative;
+        letter-spacing: 0.5px;
+    }
+
+    /* Thẻ card phong cách giỏ hàng */
+    .cart-card {
+        border: 1px solid #fee2e2;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: 0 4px 15px rgba(255, 101, 132, 0.1);
+    }
+
+    /* Nút bấm phong cách hồng pastel */
+    .btn-pastel-pink {
+        background-color: #ff6584;
+        color: white;
+        font-weight: 600;
+        border: none;
+        border-radius: 50px;
+        transition: all 0.2s;
+    }
+    .btn-pastel-pink:hover {
+        background-color: #e11d48;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(255, 101, 132, 0.25);
+    }
+
+    /* Giá tiền */
+    .price {
+        color: #e11d48;
+        font-weight: 700;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cute-font-container">
+    <main class="container my-5">
+        
+        <!-- Tiêu đề giỏ hàng đồng bộ chuẩn trang chủ -->
+        <div class="section-title-wrap">
+            <h2>Giỏ Hàng Của Bạn 🛒</h2>
+        </div>
+
+        <!-- Hiển thị Flash Message -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm rounded-4 mt-3" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if danh_sach_gio_hang %}
+            <div class="row g-4 mt-2">
+                <!-- Danh sách sản phẩm trong giỏ -->
+                <div class="col-lg-8">
+                    <div class="cart-card p-3 p-md-4">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead class="table-light text-secondary">
+                                    <tr>
+                                        <th class="py-3">Sản phẩm</th>
+                                        <th class="py-3">Phân loại & Dịch vụ</th>
+                                        <th class="py-3">Đơn giá</th>
+                                        <th class="py-3" style="width: 120px;">Số lượng</th>
+                                        <th class="py-3">Thành tiền</th>
+                                        <th class="py-3 text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in danh_sach_gio_hang %}
+                                        {% set gia_sp = (item.bien_the.gia_ban | float) if item.bien_the else 0.0 %}
+                                        {% set gia_dv = (item.dich_vu.gia_dich_vu | float) if (item.dich_vu is defined and item.dich_vu is not none and item.dich_vu.gia_dich_vu) else 0.0 %}
+                                        {% set don_gia_tong = gia_sp + gia_dv %}
+                                        <tr>
+                                            <td class="py-3">
+                                                <div class="d-flex align-items-center">
+                                                    <!-- Sửa đường dẫn ảnh khớp với /tinh_chinh/hinh_anh/ -->
+                                                    <img src="/tinh_chinh/hinh_anh/{{ item.bien_the.san_pham.hinh_anh_chinh if item.bien_the.san_pham.hinh_anh_chinh else 'anh1.jpg' }}" 
+                                                         class="rounded-3 me-3 object-fit-cover shadow-sm" width="65" height="65" 
+                                                         alt="Gấu bông"
+                                                         onerror="this.src='https://images.unsplash.com/photo-1534723452862-2c87bab7fc1c?q=80&w=100&auto=format&fit=crop'">
+                                                    <div>
+                                                        <h6 class="mb-0 fw-bold text-dark fs-6">{{ item.bien_the.san_pham.ten_san_pham }}</h6>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="py-3">
+                                                <small class="text-muted">
+                                                    Size: {{ item.bien_the.kich_thuoc }} | Màu: {{ item.bien_the.mau_sac }}
+                                                    {% if item.dich_vu is defined and item.dich_vu is not none %}
+                                                        <br><span class="fw-semibold" style="color: #d63384;">🎁 {{ item.dich_vu.ten_dich_vu }}</span>
+                                                    {% endif %}
+                                                </small>
+                                            </td>
+                                            <td class="py-3">
+                                                <div class="price">{{ "{:,.0f}".format(gia_sp) }} đ</div>
+                                                {% if gia_dv > 0 %}
+                                                    <small class="text-muted d-block" style="color: #d63384 !important;">+ Dịch vụ: {{ "{:,.0f}".format(gia_dv) }} đ</small>
+                                                {% endif %}
+                                            </td>
+                                            <td class="py-3">
+                                                <form action="{{ url_for('gio_hang.cap_nhat_gio_hang', item_id=item.id) }}" method="POST" class="d-flex">
+                                                    <input type="number" name="so_luong" value="{{ item.so_luong }}" min="1" class="form-control form-control-sm text-center fw-bold rounded-pill" onchange="this.form.submit()">
+                                                </form>
+                                            </td>
+                                            <td class="py-3 fw-bold price">{{ "{:,.0f}".format(don_gia_tong * item.so_luong) }} đ</td>
+                                            <td class="py-3 text-center">
+                                                <form action="{{ url_for('gio_hang.xoa_khoi_gio_hang', item_id=item.id) }}" method="POST" class="d-inline">
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle shadow-sm" title="Xóa sản phẩm" onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này khỏi giỏ hàng?')"><i class="fa fa-trash"></i></button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tổng thanh toán & Nhập mã giảm giá -->
+                <div class="col-lg-4">
+                    <div class="cart-card p-4">
+                        <h4 class="fw-bold mb-3" style="color: #d63384;">Cộng Giỏ Hàng</h4>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary">Tạm tính:</span>
+                            <span class="fw-semibold text-dark">{{ "{:,.0f}".format(tong_tien) }} đ</span>
+                        </div>
+
+                        {% if giam_gia is defined and giam_gia > 0 %}
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Giảm giá (Voucher):</span>
+                            <span class="fw-semibold">- {{ "{:,.0f}".format(giam_gia) }} đ</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-secondary">Phí vận chuyển:</span>
+                            <span class="fw-semibold text-success">Miễn phí (FreeShip)</span>
+                        </div>
+                        <hr class="text-muted">
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="fw-bold fs-5 text-dark">Tổng cộng:</span>
+                            <span class="fw-bold fs-4 price">{{ "{:,.0f}".format(tong_thanh_toan if tong_thanh_toan is defined else tong_tien) }} đ</span>
+                        </div>
+
+                        <!-- Form nhập mã giảm giá -->
+                        <form action="{{ url_for('gio_hang.xem_gio_hang') }}" method="POST" class="mb-3">
+                            <div class="input-group">
+                                <input type="text" name="ma_giam_gia" class="form-control rounded-start-pill border-danger-subtle px-3" placeholder="Nhập mã giảm giá..." value="{{ session.get('ma_voucher', '') }}">
+                                <button class="btn btn-outline-danger rounded-end-pill px-3 fw-bold" type="submit">Áp dụng</button>
+                            </div>
+                        </form>
+
+                        <a href="{{ url_for('quan_ly_dh.thanh_toan') }}" class="btn btn-pastel-pink btn-lg text-white w-100 shadow-sm py-2 fw-bold">
+                            Tiến Hành Thanh Toán <i class="fa fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <!-- Trạng thái giỏ hàng trống đáng yêu -->
+            <div class="text-center py-5 cart-card mt-3">
+                <div class="mb-3 text-danger" style="font-size: 4rem;"><i class="fa fa-shopping-cart"></i></div>
+                <h4 class="fw-bold text-dark">Giỏ hàng của bạn đang trống</h4>
+                <p class="text-secondary mb-4">Hãy khám phá ngay các mẫu gấu bông dễ thương và ngọt ngào của chúng tôi nhé!</p>
+                <a href="{{ url_for('san_pham.danh_sach_san_pham') }}" class="btn btn-pastel-pink px-4 py-2 shadow-sm fw-bold">Mua Sắm Ngay 💖</a>
+            </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

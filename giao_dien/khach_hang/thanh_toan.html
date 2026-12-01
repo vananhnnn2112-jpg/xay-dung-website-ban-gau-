@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}Thanh Toán Đơn Hàng - Gấu Bông Shop{% endblock %}
+
+{% block extra_css %}
+<!-- Nhúng Google Font 'Mali' đồng bộ với toàn bộ hệ thống -->
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+    .cute-font-container { font-family: 'Mali', cursive, sans-serif !important; }
+    
+    .section-title-wrap {
+        text-align: center; margin: 25px 0 35px 0;
+        border-bottom: 3px solid #ffb6c1; padding-bottom: 12px;
+    }
+    .section-title-wrap h2 {
+        display: inline-block; background-color: var(--bg-light, #fff); padding: 0 25px;
+        font-weight: 700; color: #d63384; font-size: 1.6rem;
+        margin-bottom: -22px; position: relative; letter-spacing: 0.5px;
+    }
+
+    .checkout-card {
+        border: 1px solid #fee2e2; border-radius: 20px; overflow: hidden;
+        background: #ffffff; box-shadow: 0 6px 20px rgba(255, 101, 132, 0.08);
+        transition: all 0.3s ease;
+    }
+    .checkout-card:hover {
+        box-shadow: 0 10px 25px rgba(255, 101, 132, 0.15);
+    }
+
+    .btn-pastel-pink {
+        background: linear-gradient(135deg, #ff6584 0%, #e11d48 100%);
+        color: white; font-weight: 700;
+        border: none; border-radius: 50px; transition: all 0.25s ease;
+        box-shadow: 0 4px 15px rgba(225, 29, 72, 0.25);
+    }
+    .btn-pastel-pink:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(225, 29, 72, 0.4);
+        color: white;
+    }
+
+    .price { color: #e11d48; font-weight: 700; }
+    
+    .form-control, .form-select {
+        border-radius: 14px;
+        border-color: #fbcfe8;
+        padding: 12px 18px;
+        background-color: #fff9fa;
+    }
+    .form-control:focus {
+        border-color: #ff6584;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 0.25rem rgba(255, 101, 132, 0.15);
+    }
+
+    /* Tùy chỉnh khối chọn phương thức thanh toán */
+    .payment-option-box {
+        border: 2px solid #fbcfe8;
+        border-radius: 14px;
+        padding: 15px 20px;
+        margin-bottom: 12px;
+        background-color: #fff9fa;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .payment-option-box:hover {
+        border-color: #ff6584;
+        background-color: #fff0f3;
+    }
+    .payment-option-box.active {
+        border-color: #d63384;
+        background-color: #fff0f3;
+        box-shadow: 0 4px 12px rgba(214, 51, 132, 0.12);
+    }
+
+    /* Khung chứa mã QR chuyển khoản */
+    #qr-container {
+        display: none;
+        background: linear-gradient(135deg, #fff5f7 0%, #fff0f3 100%);
+        border: 2px dashed #ffb6c1;
+        border-radius: 16px;
+        padding: 22px;
+        text-align: center;
+        margin-top: 15px;
+        animation: fadeIn 0.4s ease-in-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .qr-img {
+        width: 190px;
+        height: 190px;
+        object-fit: contain;
+        border-radius: 12px;
+        background: white;
+        padding: 10px;
+        box-shadow: 0 6px 15px rgba(255, 101, 132, 0.15);
+    }
+
+    .product-mini-img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid #fee2e2;
+    }
+</style>
+{% endblock %}
+
+{% block banner %}{% endblock %}
+
+{% block content %}
+<div class="cute-font-container">
+    <main class="container my-5">
+        <div class="section-title-wrap">
+            <h2>Xác Nhận Thanh Toán Đơn Hàng 💳</h2>
+        </div>
+
+        <!-- Hiển thị Flash Message -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm rounded-4 mt-3" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('quan_ly_dh.thanh_toan') }}" method="POST">
+            <div class="row g-4 mt-1">
+                <!-- CỘT TRÁI: Thông tin giao hàng & Phương thức thanh toán -->
+                <div class="col-lg-7">
+                    <div class="checkout-card p-4 p-md-4 mb-4">
+                        <h4 class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: #d63384;">
+                            <i class="fa fa-map-marker-alt"></i> Thông Tin Giao Hàng
+                        </h4>
+                        
+                        <div class="mb-3">
+                            <label for="ten_nguoi_nhan" class="form-label fw-semibold text-dark">Họ và tên người nhận <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="ten_nguoi_nhan" name="ten_nguoi_nhan" value="{{ session.get('ho_ten', '') }}" placeholder="Nhập họ tên người nhận" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="so_dien_thoai_nhan" class="form-label fw-semibold text-dark">Số điện thoại nhận hàng <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" id="so_dien_thoai_nhan" name="so_dien_thoai_nhan" placeholder="Nhập số điện thoại liên hệ" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="dia_chi_giao_hang" class="form-label fw-semibold text-dark">Địa chỉ giao hàng chi tiết <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="dia_chi_giao_hang" name="dia_chi_giao_hang" rows="3" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố" required></textarea>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="loi_nhan_thiep" class="form-label fw-semibold text-dark">Lời nhắn gửi trên thiệp <small class="text-muted fw-normal">(Không bắt buộc)</small></label>
+                            <input type="text" class="form-control" id="loi_nhan_thiep" name="loi_nhan_thiep" placeholder="Ví dụ: Chúc mừng sinh nhật công chúa của anh 💖...">
+                        </div>
+                    </div>
+
+                    <!-- Khối chọn phương thức thanh toán -->
+                    <div class="checkout-card p-4 p-md-4">
+                        <h4 class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: #d63384;">
+                            <i class="fa fa-wallet"></i> Phương Thức Thanh Toán
+                        </h4>
+
+                        <!-- Tùy chọn COD -->
+                        <div class="payment-option-box active" id="box-cod" onclick="chonThanhToan('cod')">
+                            <div class="form-check m-0">
+                                <input class="form-check-input payment-method" type="radio" name="phuong_thuc_thanh_toan" id="cod" value="COD" checked>
+                                <label class="form-check-label fw-bold text-dark w-100 ms-1 cursor-pointer" for="cod">
+                                    <i class="fa fa-truck text-danger me-2"></i> Thanh toán khi nhận hàng (COD)
+                                    <div class="small text-muted fw-normal mt-1">Thanh toán bằng tiền mặt trực tiếp cho nhân viên giao hàng khi nhận sản phẩm.</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Tùy chọn Chuyển khoản QR -->
+                        <div class="payment-option-box" id="box-chuyen-khoan" onclick="chonThanhToan('chuyen_khoan')">
+                            <div class="form-check m-0">
+                                <input class="form-check-input payment-method" type="radio" name="phuong_thuc_thanh_toan" id="chuyen_khoan" value="ChuyenKhoan">
+                                <label class="form-check-label fw-bold text-dark w-100 ms-1 cursor-pointer" for="chuyen_khoan">
+                                    <i class="fa fa-qrcode text-danger me-2"></i> Chuyển khoản ngân hàng trực tuyến (Quét mã QR)
+                                    <div class="small text-muted fw-normal mt-1">Sử dụng ứng dụng ngân hàng hoặc ví điện tử để quét mã thanh toán nhanh chóng.</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Khung hiển thị mã QR động khi chọn Chuyển khoản -->
+                        <div id="qr-container">
+                            <h6 class="fw-bold text-danger mb-1"><i class="fa fa-qrcode me-1"></i> Quét mã QR để thanh toán</h6>
+                            <p class="text-muted small mb-3">Hệ thống sẽ tự động đối soát giao dịch sau khi bạn chuyển khoản thành công.</p>
+                            <img src="https://api.vietqr.io/image/970422-0381234567-compact.jpg?amount={{ tong_thanh_toan }}&addInfo=GAUBONG%20SHOP&accountName=NGUYEN%20THI%20HUYEN%20THUONG" alt="Mã QR Chuyển Khoản" class="qr-img mb-2" onerror="this.src='https://images.unsplash.com/photo-1556742049-0a67d553c2a5?w=300&auto=format&fit=crop&q=60'">
+                            <div class="small text-secondary fw-semibold mt-2">Số tiền cần chuyển: <span class="text-danger fs-6">{{ "{:,.0f}".format(tong_thanh_toan) }} đ</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT PHẢI: Tóm tắt đơn hàng chi tiết & Nhập mã giảm giá -->
+                <div class="col-lg-5">
+                    <div class="checkout-card p-4 sticky-top" style="top: 20px;">
+                        <h4 class="fw-bold mb-3 text-dark d-flex justify-content-between align-items-center">
+                            <span>Đơn Hàng Của Bạn</span>
+                            <span class="badge bg-danger-subtle text-danger fs-6 rounded-pill px-3 py-1">{{ danh_sach_gio_hang | length }} sản phẩm</span>
+                        </h4>
+                        
+                        <div class="table-responsive mb-3" style="max-height: 280px; overflow-y: auto;">
+                            <ul class="list-group list-group-flush">
+                                {% for item in danh_sach_gio_hang %}
+                                    <li class="list-group-item px-0 bg-transparent py-2 border-bottom">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img src="/tinh_chinh/hinh_anh/{{ item.bien_the.san_pham.hinh_anh_chinh if item.bien_the and item.bien_the.san_pham and item.bien_the.san_pham.hinh_anh_chinh else 'anh1.jpg' }}" 
+                                                 class="product-mini-img shadow-sm" alt="Gấu bông">
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1 fw-bold text-dark fs-6 text-truncate" style="max-width: 180px;">{{ item.bien_the.san_pham.ten_san_pham if item.bien_the and item.bien_the.san_pham else 'Sản phẩm' }}</h6>
+                                                <div class="text-muted small">SL: <strong>{{ item.so_luong }}</strong></div>
+                                            </div>
+                                            <div class="text-end">
+                                                <span class="fw-bold price">
+                                                    {{ "{:,.0f}".format(((item.bien_the.gia_ban|float) + (item.dich_vu.gia_dich_vu|float if item.dich_vu else 0.0)) * item.so_luong) }} đ
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <!-- Khung Nhập / Thay Đổi Mã Giảm Giá tại trang Thanh Toán -->
+                        <div class="mb-3 bg-light p-3 rounded-4 border border-danger-subtle">
+                            <label class="form-label fw-bold text-dark small mb-1"><i class="fa fa-ticket-alt text-danger me-1"></i> Mã giảm giá (Voucher)</label>
+                            <div class="input-group">
+                                <input type="text" id="input_ma_voucher" class="form-control form-control-sm" placeholder="Nhập mã ưu đãi..." value="{{ session.get('ma_voucher', '') }}">
+                                <button type="button" class="btn btn-outline-danger btn-sm px-3 fw-bold" onclick="apDungVoucherCheckout()">Áp dụng</button>
+                            </div>
+                            {% if session.get('ma_voucher') %}
+                                <div class="small text-success mt-1 fw-semibold">
+                                    <i class="fa fa-check-circle"></i> Đang áp dụng mã: <strong>{{ session.get('ma_voucher') }}</strong>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary">Tạm tính:</span>
+                            <span class="fw-semibold text-dark">{{ "{:,.0f}".format(tong_tien) }} đ</span>
+                        </div>
+
+                        {% if giam_gia > 0 %}
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Giảm giá khuyến mại:</span>
+                            <span class="fw-semibold">- {{ "{:,.0f}".format(giam_gia) }} đ</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-secondary">Phí vận chuyển:</span>
+                            <span class="fw-semibold text-success"><i class="fa fa-check-circle me-1"></i> Miễn phí (FreeShip)</span>
+                        </div>
+                        <hr class="text-muted">
+                        <div class="d-flex justify-content-between mb-4 align-items-center">
+                            <span class="fw-bold fs-5 text-dark">Tổng thanh toán:</span>
+                            <span class="fw-bold fs-3 price">{{ "{:,.0f}".format(tong_thanh_toan) }} đ</span>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-pastel-pink btn-lg text-white shadow-sm py-3 fw-bold">
+                                Xác Nhận Đặt Hàng Ngay <i class="fa fa-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+
+<!-- JavaScript tương tác chọn phương thức thanh toán & áp dụng voucher -->
+<script>
+    function chonThanhToan(loai) {
+        const radioCod = document.getElementById('cod');
+        const radioChuyenKhoan = document.getElementById('chuyen_khoan');
+        const boxCod = document.getElementById('box-cod');
+        const boxChuyenKhoan = document.getElementById('box-chuyen-khoan');
+        const qrContainer = document.getElementById('qr-container');
+
+        if (loai === 'cod') {
+            radioCod.checked = true;
+            boxCod.classList.add('active');
+            boxChuyenKhoan.classList.remove('active');
+            qrContainer.style.display = 'none';
+        } else {
+            radioChuyenKhoan.checked = true;
+            boxChuyenKhoan.classList.add('active');
+            boxCod.classList.remove('active');
+            qrContainer.style.display = 'block';
+        }
+    }
+
+    function apDungVoucherCheckout() {
+        const maVoucher = document.getElementById('input_ma_voucher').value;
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = "{{ url_for('quan_ly_dh.thanh_toan') }}";
+
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'ma_giam_gia';
+        input.value = maVoucher;
+
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+    }
+</script>
+{% endblock %}

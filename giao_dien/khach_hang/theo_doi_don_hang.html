@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Sử & Theo Dõi Đơn Hàng - Gấu Bông Shop</title>
+    <!-- Nhúng CSS Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome cho icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Nhúng file CSS tùy chỉnh chung -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/giao_dien.css') }}">
+</head>
+<body>
+
+    <!-- Thanh điều hướng (Navbar) -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('trang_chu') }}">🧸 Gấu Bông Shop</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('trang_chu') }}">Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('san_pham.danh_sach_san_pham') }}">Sản phẩm</a>
+                    </li>
+                </ul>
+                
+                <!-- Thanh tìm kiếm nhanh -->
+                <form class="d-flex me-3" action="{{ url_for('san_pham.danh_sach_san_pham') }}" method="GET">
+                    <input class="form-control me-2" type="search" name="tu_khoa" placeholder="Tìm kiếm gấu bông..." aria-label="Search">
+                    <button class="btn btn-light text-primary" type="submit"><i class="fa fa-search"></i></button>
+                </form>
+
+                <!-- Tài khoản & Giỏ hàng -->
+                <ul class="navbar-nav">
+                    {% if session.get('user_id') %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-white active" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fa fa-user"></i> {{ session.get('ho_ten') }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ url_for('tai_khoan.ho_so_ca_nhan') }}">Hồ sơ cá nhân</a></li>
+                                <li><a class="dropdown-item active" href="{{ url_for('don_hang.lich_su_don_hang') }}">Đơn hàng của tôi</a></li>
+                                {% if session.get('vai_tro') in ['Admin', 'NhanVien'] %}
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-primary" href="{{ url_for('quan_tri.bang_dieu_khiem') }}">Quản trị hệ thống</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{{ url_for('tai_khoan.dang_xuat') }}">Đăng xuất</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{{ url_for('tai_khoan.dang_nhap') }}">Đăng nhập</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-pastel-pink text-white px-3 ms-2" href="{{ url_for('tai_khoan.dang_ky') }}">Đăng ký</a>
+                        </li>
+                    {% endif %}
+                    <li class="nav-item ms-2">
+                        <a class="nav-link position-relative text-white" href="{{ url_for('gio_hang.xem_gio_hang') }}">
+                            <i class="fa fa-shopping-cart fa-lg"></i> Giỏ hàng
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Nội dung Lịch sử & Theo dõi đơn hàng -->
+    <main class="container my-5">
+        <h2 class="fw-bold mb-4" style="color: var(--text-dark);"><i class="fa fa-box-open me-2"></i> Lịch Sử & Theo Dõi Đơn Hàng</h2>
+
+        <!-- Hiển thị Flash Message -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if danh_sach_don %}
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Mã đơn hàng</th>
+                                <th>Ngày đặt</th>
+                                <th>Người nhận</th>
+                                <th>Tổng tiền</th>
+                                <th>Thanh toán</th>
+                                <th>Trạng thái đơn hàng</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for don in danh_sach_don %}
+                                <tr>
+                                    <td class="fw-bold text-primary">{{ don.ma_don_hang }}</td>
+                                    <td>{{ don.ngay_tao.strftime('%d/%m/%Y %H:%M') if don.ngay_tao else '' }}</td>
+                                    <td>
+                                        {{ don.ten_nguoi_nhan }}<br>
+                                        <small class="text-muted">{{ don.so_dien_thoai_nhan }}</small>
+                                    </td>
+                                    <td class="fw-bold text-danger">{{ "{:,.0f}".format(don.tong_tien) }} đ</td>
+                                    <td>
+                                        {% if don.trang_thai_thanh_toan == 'Đã thanh toán' %}
+                                            <span class="badge bg-success">Đã thanh toán</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Chưa thanh toán</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if don.trang_thai_don_hang == 'Hoàn thành' %}
+                                            <span class="badge bg-success">Hoàn thành</span>
+                                        {% elif don.trang_thai_don_hang == 'Đang giao hàng' %}
+                                            <span class="badge bg-info text-dark">Đang giao hàng</span>
+                                        {% elif don.trang_thai_don_hang == 'Chờ xác nhận' %}
+                                            <span class="badge bg-secondary">Chờ xác nhận</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">{{ don.trang_thai_don_hang }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('don_hang.chi_tiet_don_hang', don_hang_id=don.id) }}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fa fa-eye"></i> Chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+                <div class="mb-3" style="font-size: 4rem;">📦</div>
+                <h4 class="fw-bold text-muted">Bạn chưa có đơn hàng nào</h4>
+                <p class="text-muted mb-4">Hãy tiến hành đặt mua những chú gấu bông dễ thương ngay nhé!</p>
+                <a href="{{ url_for('san_pham.danh_sach_san_pham') }}" class="btn btn-pastel-pink text-white px-4 py-2 shadow-sm">Mua sắm ngay</a>
+            </div>
+        {% endif %}
+    </main>
+
+    <!-- Chân trang (Footer) -->
+    <footer class="text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0">&copy; 2026 Website Bán Gấu Bông - Đồ Án Cơ Sở Ngành Phần Mềm (ĐACNPM). All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Nhúng JS Bootstrap 5 -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

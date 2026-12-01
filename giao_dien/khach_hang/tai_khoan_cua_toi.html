@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Tài Khoản Của Tôi - Gấu Bông Shop{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+    .cute-font-container { font-family: 'Mali', cursive, sans-serif !important; }
+    .section-title-wrap {
+        text-align: center; margin: 30px 0;
+        border-bottom: 3px solid #ffb6c1; padding-bottom: 12px;
+    }
+    .section-title-wrap h2 {
+        display: inline-block; background-color: var(--bg-light); padding: 0 25px;
+        font-weight: 700; color: #d63384; font-size: 1.6rem;
+        margin-bottom: -22px; position: relative;
+    }
+    .card-custom { border: none; border-radius: 20px; box-shadow: 0 10px 25px rgba(255, 105, 135, 0.08); background: #ffffff; }
+    .form-control { border-radius: 12px; border-color: #fbcfe8; padding: 10px 15px; }
+    .form-control:focus { border-color: #ff6584; box-shadow: 0 0 0 0.25rem rgba(255, 101, 132, 0.15); }
+    .btn-pastel-pink {
+        background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+        border: none; border-radius: 50px; color: white; font-weight: 600; transition: all 0.3s;
+    }
+    .btn-pastel-pink:hover { opacity: 0.95; transform: translateY(-1px); color: white; }
+    
+    /* Hiệu ứng khung ảnh Avatar */
+    .avatar-container {
+        position: relative;
+        width: 110px;
+        height: 110px;
+        margin: 0 auto 20px auto;
+    }
+    .avatar-img {
+        width: 110px;
+        height: 110px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 4px solid #ffb6c1;
+        box-shadow: 0 5px 15px rgba(255, 117, 140, 0.2);
+    }
+    .wishlist-img {
+        width: 45px;
+        height: 45px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #fbcfe8;
+    }
+</style>
+{% endblock %}
+
+{% block banner %}{% endblock %}
+
+{% block content %}
+<div class="cute-font-container">
+    <div class="container my-5">
+        <div class="section-title-wrap">
+            <h2>Tài Khoản Của Tôi 🧸</h2>
+        </div>
+
+        <!-- Flash Message -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show rounded-4 mb-4" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="row g-4">
+            <!-- Cột trái: Form cập nhật thông tin cá nhân & Đổi Avatar -->
+            <div class="col-lg-6">
+                <div class="card card-custom p-4 h-100">
+                    <h4 class="fw-bold mb-4" style="color: #d63384;"><i class="fa fa-user-edit me-2"></i> Thông Tin Cá Nhân</h4>
+                    
+                    <!-- Form đổi avatar yêu cầu enctype="multipart/form-data" -->
+                    <form method="POST" enctype="multipart/form-data">
+                        <!-- Khung hiển thị ảnh Avatar -->
+                        <div class="text-center">
+                            <div class="avatar-container">
+                                {% if nguoi_dung.avatar %}
+                                    <img src="{{ url_for('static', filename='uploads/avatars/' + nguoi_dung.avatar) }}" alt="Avatar" class="avatar-img">
+                                {% else %}
+                                    <!-- Ảnh mặc định nếu chưa có avatar -->
+                                    <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Default Avatar" class="avatar-img">
+                                {% endif %}
+                            </div>
+                            <div class="mb-4">
+                                <label for="avatar" class="form-label fw-semibold text-secondary small">Đổi ảnh đại diện mới</label>
+                                <input type="file" class="form-control form-control-sm" id="avatar" name="avatar" accept="image/*">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold text-dark">Email đăng nhập</label>
+                            <input type="email" class="form-control bg-light" value="{{ nguoi_dung.email }}" disabled>
+                            <small class="text-muted">Email không thể thay đổi.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ho_ten" class="form-label fw-semibold text-dark">Họ và tên</label>
+                            <input type="text" class="form-control" id="ho_ten" name="ho_ten" value="{{ nguoi_dung.ho_ten }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="so_dien_thoai" class="form-label fw-semibold text-dark">Số điện thoại</label>
+                            <input type="tel" class="form-control" id="so_dien_thoai" name="so_dien_thoai" value="{{ nguoi_dung.so_dien_thoai or '' }}" placeholder="Nhập số điện thoại">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="dia_chi" class="form-label fw-semibold text-dark">Địa chỉ giao hàng mặc định</label>
+                            <textarea class="form-control" id="dia_chi" name="dia_chi" rows="3" placeholder="Nhập địa chỉ của bạn">{{ nguoi_dung.dia_chi or '' }}</textarea>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-pastel-pink py-2 shadow-sm">
+                                <i class="fa fa-save me-1"></i> Lưu Thay Đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Cột phải: Danh sách sản phẩm yêu thích (lấy từ session) -->
+            <div class="col-lg-6">
+                <div class="card card-custom p-4 h-100">
+                    <h4 class="fw-bold mb-4" style="color: #d63384;"><i class="fa fa-heart me-2 text-danger"></i> Sản Phẩm Yêu Thích</h4>
+                    
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Đơn giá</th>
+                                    <th class="text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if danh_sach_yeu_thich and danh_sach_yeu_thich|length > 0 %}
+                                    {% for sp in danh_sach_yeu_thich %}
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <img src="/tinh_chinh/hinh_anh/{{ sp.hinh_anh_chinh if sp.hinh_anh_chinh else 'anh1.jpg' }}" alt="{{ sp.ten_san_pham }}" class="wishlist-img" onerror="this.src='https://images.unsplash.com/photo-1563089145-599997674d42?w=100&auto=format&fit=crop&q=60'">
+                                                    <span class="fw-semibold text-dark small">{{ sp.ten_san_pham }}</span>
+                                                </div>
+                                            </td>
+                                            <td class="fw-bold text-danger">
+                                                {{ "{:,.0f}".format(sp.gia_co_ban) if sp.gia_co_ban else '350,000' }} đ
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="d-flex justify-content-center gap-1">
+                                                    <a href="{{ url_for('san_pham.chi_tiet_san_pham', san_pham_id=sp.id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-2 py-1" title="Xem chi tiết">
+                                                        <i class="fa fa-eye"></i>
+                                                    </a>
+                                                    <a href="{{ url_for('san_pham.xoa_yeu_thich', san_pham_id=sp.id) }}" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1" title="Xóa khỏi yêu thích">
+                                                        <i class="fa fa-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-5">
+                                            <i class="fa fa-heart-broken fa-3x mb-3 text-secondary opacity-50"></i>
+                                            <p class="mb-2">Bạn chưa có sản phẩm yêu thích nào.</p>
+                                            <a href="{{ url_for('trang_chu') }}" class="btn btn-sm btn-outline-danger rounded-pill px-4">Khám phá gấu bông ngay</a>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

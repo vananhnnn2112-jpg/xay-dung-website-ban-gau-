@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gấu Bông Shop - Thế Giới Gấu Bông Dễ Thương{% endblock %}</title>
+    
+    <!-- Nhúng Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts: Mali & Quicksand phong cách dễ thương -->
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS chung toàn trang (Tone màu hồng pastel nhẹ nhàng) -->
+    <style>
+        :root {
+            --pink-primary: #ff6584;
+            --pink-hover: #ff476f;
+            --pink-light: #fff0f3;
+            --bg-light: #fff9fb;
+            --text-color: #4a5568;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        /* Tùy chỉnh thông báo Flash chung */
+        .alert {
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(255, 101, 132, 0.08);
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- 1. Nhúng Top Header -->
+    {% include 'thanh_phan/header.html' %}
+
+    <!-- 2. Nhúng Navbar -->
+    {% include 'thanh_phan/navbar.html' %}
+
+    <!-- 3. Nội dung động của từng trang -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- 4. Nhúng Footer -->
+    {% include 'thanh_phan/footer.html' %}
+
+    <!-- Nhúng Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
